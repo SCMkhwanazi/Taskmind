@@ -192,11 +192,6 @@ const Dashboard = () => {
                         </p>
                     </div>
 
-                    <button className="btn btn-primary dashboard-create-btn">
-                        <Plus size={18} />
-                        New Note
-                    </button>
-
                 </header>
 
                 {/* Error Message */}

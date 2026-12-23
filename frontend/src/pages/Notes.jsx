@@ -33,9 +33,14 @@ const Notes = () => {
     const [editingNote, setEditingNote] = useState(null);
     const [saving, setSaving] = useState(false);
 
-    const [processingAI, setProcessingAI] = useState(false);
+    // AI states: processing is tracked separately for each note
+    const [processingNotes, setProcessingNotes] = useState({});
     const [aiResults, setAiResults] = useState({});
     const [aiError, setAiError] = useState("");
+
+    // Task review and saving states
+    const [savingTasks, setSavingTasks] = useState(false);
+    const [taskSaveMessages, setTaskSaveMessages] = useState({});
 
     const [formData, setFormData] = useState({
         title: "",
@@ -143,6 +148,13 @@ const Notes = () => {
 
                 setSuccess("Note updated successfully.");
 
+                // Clear old AI results when note content changes
+                setAiResults((prev) => {
+                    const updated = { ...prev };
+                    delete updated[editingNote.id];
+                    return updated;
+                });
+
             } else {
                 await API.post("/notes", payload);
 
@@ -182,6 +194,18 @@ const Notes = () => {
 
             setSuccess("Note deleted successfully.");
 
+            setAiResults((prev) => {
+                const updated = { ...prev };
+                delete updated[noteId];
+                return updated;
+            });
+
+            setProcessingNotes((prev) => {
+                const updated = { ...prev };
+                delete updated[noteId];
+                return updated;
+            });
+
             await fetchData();
 
         } catch (err) {
@@ -196,8 +220,15 @@ const Notes = () => {
 
     // Generate AI summary and extract action items
     const handleGenerateAI = async (noteId) => {
+        // Prevent duplicate requests for the same note
+        if (processingNotes[noteId]) return;
+
         try {
-            setProcessingAI(true);
+            setProcessingNotes((prev) => ({
+                ...prev,
+                [noteId]: true
+            }));
+
             setAiError("");
             setError("");
             setSuccess("");
@@ -210,13 +241,24 @@ const Notes = () => {
                 ...prev,
                 [noteId]: {
                     summary: response.data.summary,
-                    actionItems: response.data.actionItems
+                    actionItems: response.data.actionItems.map(
+                        (task, index) => ({
+                            ...task,
+                            selected: true,
+                            saved: false,
+                            reviewId: `${Date.now()}-${index}`
+                        })
+                    )
                 }
             }));
 
             setSuccess("AI processing completed successfully.");
 
-            // Refresh notes to retrieve the saved summary
+            setTaskSaveMessages((prev) => ({
+                ...prev,
+                [noteId]: ""
+            }));
+
             await fetchData();
 
         } catch (err) {
@@ -224,11 +266,133 @@ const Notes = () => {
 
             setAiError(
                 err.response?.data?.message ||
-                "Unable to process this note with AI."
+                "Unable to process this note with AI. Please try again later."
             );
 
         } finally {
-            setProcessingAI(false);
+            setProcessingNotes((prev) => ({
+                ...prev,
+                [noteId]: false
+            }));
+        }
+    };
+
+    // Update an AI-generated action item
+    const handleAIItemChange = (
+        noteId,
+        reviewId,
+        field,
+        value
+    ) => {
+        setAiResults((prev) => ({
+            ...prev,
+            [noteId]: {
+                ...prev[noteId],
+                actionItems: prev[noteId].actionItems.map((task) =>
+                    task.reviewId === reviewId
+                        ? {
+                            ...task,
+                            [field]: value,
+
+                            // A manually entered date is explicit
+                            ...(field === "dueDate"
+                                ? {
+                                    dueDateSource: value
+                                        ? "explicit"
+                                        : "none"
+                                }
+                                : {})
+                        }
+                        : task
+                )
+            }
+        }));
+    };
+
+    // Save selected action items as tasks
+    const handleSaveTasks = async (note) => {
+        const selectedTasks = (
+            aiResults[note.id]?.actionItems || []
+        ).filter((task) => task.selected && !task.saved);
+
+        if (selectedTasks.length === 0) {
+            setTaskSaveMessages((prev) => ({
+                ...prev,
+                [note.id]: "Select at least one unsaved task."
+            }));
+            return;
+        }
+
+        if (selectedTasks.some((task) => !task.title.trim())) {
+            setTaskSaveMessages((prev) => ({
+                ...prev,
+                [note.id]: "Every selected task must have a title."
+            }));
+            return;
+        }
+
+        try {
+            setSavingTasks(true);
+
+            setTaskSaveMessages((prev) => ({
+                ...prev,
+                [note.id]: ""
+            }));
+
+            let savedCount = 0;
+
+            for (const task of selectedTasks) {
+                await API.post("/tasks", {
+                    noteId: note.id,
+                    projectId: note.project_id || null,
+                    title: task.title.trim(),
+                    description: task.description || "",
+                    owner: task.owner?.trim() || null,
+                    dueDate: task.dueDate || null,
+                    dueDateSource: task.dueDate
+                        ? task.dueDateSource
+                        : "none",
+                    priority: task.priority
+                });
+
+                // Mark successfully saved task
+                setAiResults((prev) => ({
+                    ...prev,
+                    [note.id]: {
+                        ...prev[note.id],
+                        actionItems: prev[note.id].actionItems.map(
+                            (item) =>
+                                item.reviewId === task.reviewId
+                                    ? {
+                                        ...item,
+                                        saved: true,
+                                        selected: false
+                                    }
+                                    : item
+                        )
+                    }
+                }));
+
+                savedCount++;
+            }
+
+            setTaskSaveMessages((prev) => ({
+                ...prev,
+                [note.id]: `${savedCount} task(s) saved successfully.`
+            }));
+
+        } catch (err) {
+            console.error("Task saving error:", err);
+
+            setTaskSaveMessages((prev) => ({
+                ...prev,
+                [note.id]:
+                    err.response?.data?.message ||
+                    "Unable to save all selected tasks. You can retry the remaining tasks."
+            }));
+
+        } finally {
+            setSavingTasks(false);
         }
     };
 
@@ -244,7 +408,6 @@ const Notes = () => {
 
             {/* Sidebar */}
             <aside className="dashboard-sidebar">
-
                 <div className="sidebar-brand">
                     <div className="sidebar-logo">
                         <Brain size={24} />
@@ -349,6 +512,12 @@ const Notes = () => {
                 {success && (
                     <div className="alert alert-success">
                         {success}
+                    </div>
+                )}
+
+                {aiError && (
+                    <div className="alert alert-danger">
+                        {aiError}
                     </div>
                 )}
 
@@ -483,61 +652,261 @@ const Notes = () => {
                                     </small>
 
                                 </div>
+
+                                {/* Generate AI Button */}
                                 <div className="note-ai-action">
+
                                     <button
                                         className="btn btn-primary"
                                         onClick={() => handleGenerateAI(note.id)}
-                                        disabled={processingAI}
+                                        disabled={!!processingNotes[note.id]}
                                     >
                                         <Brain size={17} />
-                                        {processingAI
+
+                                        {processingNotes[note.id]
                                             ? "Processing..."
                                             : "Generate AI Summary"}
                                     </button>
+
                                 </div>
+
+                                {/* AI Results */}
                                 {aiResults[note.id] && (
+
                                     <div className="note-ai-results">
 
+                                        {/* Summary */}
                                         <div className="note-ai-summary">
+
                                             <h5>
                                                 <Brain size={18} />
                                                 AI Summary
                                             </h5>
 
-                                            <p>{aiResults[note.id].summary}</p>
+                                            <p>
+                                                {aiResults[note.id].summary}
+                                            </p>
+
                                         </div>
 
+                                        {/* Action Items */}
                                         <div className="note-ai-tasks">
-                                            <h5>Extracted Action Items</h5>
+
+                                            <h5>Review Action Items</h5>
 
                                             {aiResults[note.id].actionItems.length === 0 ? (
-                                                <p>No actionable tasks were identified.</p>
+
+                                                <p>
+                                                    No actionable tasks were identified.
+                                                </p>
+
                                             ) : (
-                                                aiResults[note.id].actionItems.map((task, index) => (
-                                                    <div className="note-ai-task" key={index}>
-                                                        <strong>{task.title}</strong>
 
-                                                        {task.description && (
-                                                            <p>{task.description}</p>
-                                                        )}
+                                                <>
 
-                                                        <small>
-                                                            Priority: {task.priority}
-                                                        </small>
+                                                    {aiResults[note.id].actionItems.map((task) => (
 
-                                                        <small>
-                                                            Owner: {task.owner || "Not specified"}
-                                                        </small>
+                                                        <div
+                                                            className="note-ai-task"
+                                                            key={task.reviewId}
+                                                        >
 
-                                                        <small>
-                                                            Due date: {task.dueDate || "Not specified"}
-                                                        </small>
-                                                    </div>
-                                                ))
+                                                            <div className="note-ai-task-selection">
+
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={task.selected}
+                                                                    disabled={task.saved}
+                                                                    onChange={(e) =>
+                                                                        handleAIItemChange(
+                                                                            note.id,
+                                                                            task.reviewId,
+                                                                            "selected",
+                                                                            e.target.checked
+                                                                        )
+                                                                    }
+                                                                />
+
+                                                                <strong>
+                                                                    {task.saved
+                                                                        ? "Saved"
+                                                                        : task.title}
+                                                                </strong>
+
+                                                            </div>
+
+                                                            <div className="mb-3">
+
+                                                                <label className="form-label">
+                                                                    Task Title
+                                                                </label>
+
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-control"
+                                                                    value={task.title}
+                                                                    disabled={task.saved}
+                                                                    onChange={(e) =>
+                                                                        handleAIItemChange(
+                                                                            note.id,
+                                                                            task.reviewId,
+                                                                            "title",
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                />
+
+                                                            </div>
+
+                                                            <div className="mb-3">
+
+                                                                <label className="form-label">
+                                                                    Description
+                                                                </label>
+
+                                                                <textarea
+                                                                    className="form-control"
+                                                                    rows="2"
+                                                                    value={task.description || ""}
+                                                                    disabled={task.saved}
+                                                                    onChange={(e) =>
+                                                                        handleAIItemChange(
+                                                                            note.id,
+                                                                            task.reviewId,
+                                                                            "description",
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                />
+
+                                                            </div>
+
+                                                            <div className="mb-3">
+
+                                                                <label className="form-label">
+                                                                    Owner
+                                                                </label>
+
+                                                                <input
+                                                                    type="text"
+                                                                    className="form-control"
+                                                                    value={task.owner || ""}
+                                                                    disabled={task.saved}
+                                                                    placeholder="Not specified"
+                                                                    onChange={(e) =>
+                                                                        handleAIItemChange(
+                                                                            note.id,
+                                                                            task.reviewId,
+                                                                            "owner",
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                />
+
+                                                            </div>
+
+                                                            <div className="mb-3">
+
+                                                                <label className="form-label">
+                                                                    Due Date
+                                                                </label>
+
+                                                                <input
+                                                                    type="date"
+                                                                    className="form-control"
+                                                                    value={task.dueDate || ""}
+                                                                    disabled={task.saved}
+                                                                    onChange={(e) =>
+                                                                        handleAIItemChange(
+                                                                            note.id,
+                                                                            task.reviewId,
+                                                                            "dueDate",
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                />
+
+                                                            </div>
+
+                                                            <div className="mb-3">
+
+                                                                <label className="form-label">
+                                                                    Priority
+                                                                </label>
+
+                                                                <select
+                                                                    className="form-select"
+                                                                    value={task.priority}
+                                                                    disabled={task.saved}
+                                                                    onChange={(e) =>
+                                                                        handleAIItemChange(
+                                                                            note.id,
+                                                                            task.reviewId,
+                                                                            "priority",
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <option value="low">
+                                                                        Low
+                                                                    </option>
+
+                                                                    <option value="medium">
+                                                                        Medium
+                                                                    </option>
+
+                                                                    <option value="high">
+                                                                        High
+                                                                    </option>
+
+                                                                    <option value="urgent">
+                                                                        Urgent
+                                                                    </option>
+
+                                                                </select>
+
+                                                            </div>
+
+                                                            {task.saved && (
+                                                                <small className="text-success">
+                                                                    This task has been saved.
+                                                                </small>
+                                                            )}
+
+                                                        </div>
+
+                                                    ))}
+
+                                                    <button
+                                                        className="btn btn-primary mt-3"
+                                                        onClick={() => handleSaveTasks(note)}
+                                                        disabled={
+                                                            savingTasks ||
+                                                            !aiResults[note.id].actionItems.some(
+                                                                (task) =>
+                                                                    task.selected && !task.saved
+                                                            )
+                                                        }
+                                                    >
+                                                        {savingTasks
+                                                            ? "Saving Tasks..."
+                                                            : "Save Selected Tasks"}
+                                                    </button>
+
+                                                    {taskSaveMessages[note.id] && (
+                                                        <p className="mt-3">
+                                                            {taskSaveMessages[note.id]}
+                                                        </p>
+                                                    )}
+
+                                                </>
+
                                             )}
+
                                         </div>
 
                                     </div>
+
                                 )}
 
                             </div>
@@ -583,6 +952,7 @@ const Notes = () => {
                         <form onSubmit={handleSubmit}>
 
                             <div className="mb-3">
+
                                 <label className="form-label">
                                     Note Title
                                 </label>
@@ -596,9 +966,11 @@ const Notes = () => {
                                     onChange={handleChange}
                                     required
                                 />
+
                             </div>
 
                             <div className="mb-3">
+
                                 <label className="form-label">
                                     Project
                                 </label>
@@ -619,10 +991,13 @@ const Notes = () => {
                                             {project.name}
                                         </option>
                                     ))}
+
                                 </select>
+
                             </div>
 
                             <div className="mb-4">
+
                                 <label className="form-label">
                                     Note Content
                                 </label>
@@ -636,6 +1011,7 @@ const Notes = () => {
                                     onChange={handleChange}
                                     required
                                 />
+
                             </div>
 
                             <div className="project-modal-footer">

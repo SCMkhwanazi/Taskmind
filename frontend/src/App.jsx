@@ -4,6 +4,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import Projects from "./pages/Projects";
+import Notes from "./pages/Notes";
 
 const AppRoutes = () => {
     const { user } = useAuth();
@@ -22,6 +24,8 @@ const AppRoutes = () => {
 
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/projects" element={<Projects />} />
+                <Route path="/notes" element={<Notes />} />
             </Route>
 
             <Route

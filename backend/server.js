@@ -5,6 +5,8 @@ require("dotenv").config();
 const testRoutes = require("./routes/testRoutes");
 const authRoutes = require("./routes/authRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const projectRoutes = require("./routes/projectRoutes");
+const noteRoutes = require("./routes/noteRoutes");
 
 const app = express();
 
@@ -14,6 +16,8 @@ app.use(express.json());
 app.use("/api", testRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/notes", noteRoutes);
 
 app.get("/", (req, res) => {
     res.send("Welcome to TaskMind API");

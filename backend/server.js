@@ -8,6 +8,7 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const noteRoutes = require("./routes/noteRoutes");
 const taskRoutes = require("./routes/taskRoutes");
+const dailyPlannerRoutes = require("./routes/dailyPlannerRoutes");
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/notes", noteRoutes);
 app.use("/api/tasks", taskRoutes);
+app.use("/api/planner", dailyPlannerRoutes);
 
 app.get("/", (req, res) => {
     res.send("Welcome to TaskMind API");

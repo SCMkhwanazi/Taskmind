@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import Projects from "./pages/Projects";
 import Notes from "./pages/Notes";
 import Tasks from "./pages/Tasks";
+import DailyPlanner from "./pages/DailyPlanner";
 
 const AppRoutes = () => {
     const { user } = useAuth();
@@ -28,6 +29,7 @@ const AppRoutes = () => {
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/notes" element={<Notes />} />
                 <Route path="/tasks" element={<Tasks />} />
+                <Route path="/planner" element={<DailyPlanner />} />
             </Route>
 
             <Route

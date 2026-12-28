@@ -1501,3 +1501,584 @@ button {
         gap: 8px;
     }
 }
+
+
+/* ==============================
+   DAILY PLANNER
+============================== */
+
+.planner-date-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    margin-bottom: 22px;
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 14px;
+}
+
+.planner-date-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.planner-date-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563eb;
+    background: #eff6ff;
+    border-radius: 12px;
+}
+
+.planner-date-info span {
+    color: #8a929e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.planner-date-info h2 {
+    margin: 5px 0 0;
+    color: #202938;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.planner-date-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.planner-date-controls button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 12px;
+    color: #444e5c;
+    background: #fff;
+    border: 1px solid #e1e6ed;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.planner-date-controls button:hover {
+    background: #f5f7fa;
+}
+
+.planner-date-controls input {
+    min-height: 38px;
+    padding: 0 10px;
+    color: #444e5c;
+    background: #fff;
+    border: 1px solid #e1e6ed;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.planner-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.planner-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+}
+
+.planner-stat-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+}
+
+.planner-stat-icon.blue {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.planner-stat-icon.orange {
+    color: #d97706;
+    background: #fff7ed;
+}
+
+.planner-stat-icon.green {
+    color: #16a34a;
+    background: #f0fdf4;
+}
+
+.planner-stat-card span {
+    color: #818b98;
+    font-size: 13px;
+}
+
+.planner-stat-card h3 {
+    margin: 5px 0 0;
+    color: #202938;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.planner-progress-card {
+    padding: 22px;
+    margin-bottom: 25px;
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+}
+
+.planner-progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.planner-progress-heading h3 {
+    margin: 0 0 5px;
+    color: #202938;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.planner-progress-heading p {
+    margin: 0;
+    color: #89919d;
+    font-size: 13px;
+}
+
+.planner-progress-heading strong {
+    color: #2563eb;
+    font-size: 20px;
+}
+
+.planner-progress-track {
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    background: #edf0f4;
+    border-radius: 20px;
+}
+
+.planner-progress-fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.planner-tasks-section {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 14px;
+}
+
+.planner-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.planner-section-heading h2 {
+    margin: 0 0 5px;
+    color: #202938;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.planner-section-heading p {
+    margin: 0;
+    color: #89919d;
+    font-size: 13px;
+}
+
+.planner-section-heading > span {
+    padding: 6px 12px;
+    color: #526071;
+    background: #f3f5f8;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.planner-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 55px 20px;
+    color: #929ba7;
+    text-align: center;
+}
+
+.planner-empty h3 {
+    margin: 5px 0 0;
+    color: #344054;
+    font-size: 17px;
+}
+
+.planner-empty p {
+    max-width: 430px;
+    margin: 0 0 8px;
+    color: #89919d;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.planner-task-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.planner-task-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 4px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.planner-task-card:last-child {
+    border-bottom: none;
+}
+
+.planner-task-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    min-width: 0;
+}
+
+.planner-task-status {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f5f8;
+    color: #8b95a3;
+    border-radius: 10px;
+}
+
+.planner-task-status.completed {
+    color: #16a34a;
+    background: #f0fdf4;
+}
+
+.planner-task-status.in_progress {
+    color: #d97706;
+    background: #fff7ed;
+}
+
+.planner-task-details {
+    min-width: 0;
+}
+
+.planner-task-details h3 {
+    margin: 0 0 6px;
+    color: #283444;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.planner-task-details > p {
+    margin: 0 0 10px;
+    color: #89919d;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.planner-task-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #858e9a;
+    font-size: 11px;
+}
+
+.planner-project-tag,
+.planner-priority,
+.planner-task-source {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.planner-project-tag {
+    color: #475569;
+    background: #f1f5f9;
+}
+
+.planner-task-source {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.planner-priority.low {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
+.planner-priority.medium {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.planner-priority.high {
+    color: #d97706;
+    background: #fff7ed;
+}
+
+.planner-priority.urgent {
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+.planner-status-select {
+    min-width: 125px;
+    padding: 8px 10px;
+    color: #475569;
+    background: #fff;
+    border: 1px solid #e1e6ed;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.planner-modal {
+    max-width: 500px;
+}
+
+@media (max-width: 900px) {
+    .planner-date-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .planner-date-controls {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+}
+
+@media (max-width: 650px) {
+    .planner-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .planner-task-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .planner-status-select {
+        width: 100%;
+    }
+
+    .planner-tasks-section {
+        padding: 17px;
+    }
+
+    .planner-date-info h2 {
+        font-size: 16px;
+    }
+
+    .planner-date-controls input {
+        flex: 1;
+        min-width: 130px;
+    }
+}
+
+
+/* ==============================
+   DAILY PLANNER - SCHEDULE TASK MODAL
+============================== */
+
+.planner-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1050;
+}
+
+.planner-modal-content {
+    background: #ffffff;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    animation: plannerModalOpen 0.2s ease-out;
+}
+
+.planner-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.planner-modal-header h2 {
+    font-size: 21px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 6px;
+}
+
+.planner-modal-header p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.planner-modal-close {
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.planner-modal-close:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.planner-modal-content .project-form-group {
+    margin-bottom: 20px;
+}
+
+.planner-modal-content .project-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.planner-modal-content .project-form-group select,
+.planner-modal-content .project-form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.planner-modal-content .project-form-group select:focus,
+.planner-modal-content .project-form-group input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.planner-modal-content .project-form-group small {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.planner-modal-content .alert {
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.planner-modal-content .project-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 26px;
+}
+
+.planner-modal-content .project-modal-actions button {
+    padding: 10px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.planner-modal-content .project-cancel-btn {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+}
+
+.planner-modal-content .project-cancel-btn:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.planner-modal-content .dashboard-create-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@keyframes plannerModalOpen {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 576px) {
+    .planner-modal-content {
+        padding: 22px;
+    }
+
+    .planner-modal-content .project-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .planner-modal-content .project-modal-actions button {
+        width: 100%;
+    }
+}
+

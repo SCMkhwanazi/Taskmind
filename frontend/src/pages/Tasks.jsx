@@ -207,7 +207,7 @@ function Tasks() {
 
                 <div className="sidebar-menu">
 
-                    <p className="sidebar-label">WORKSPACE</p>
+                    <p className="sidebar-label">MENU</p>
 
                     <Link to="/dashboard" className="sidebar-link">
                         <LayoutDashboard size={18} />

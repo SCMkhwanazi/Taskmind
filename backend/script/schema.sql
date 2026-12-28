@@ -101,3 +101,25 @@ CREATE TABLE ai_conversations (
 
     INDEX idx_user_conversations (user_id, created_at)
 );
+
+CREATE TABLE daily_planner_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    task_id INT NOT NULL,
+    planned_date DATE NOT NULL,
+    sort_order INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_planner_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_planner_task
+        FOREIGN KEY (task_id)
+        REFERENCES tasks(id)
+        ON DELETE CASCADE,
+
+    UNIQUE KEY unique_task_day (user_id, task_id, planned_date),
+    INDEX idx_planner_date (user_id, planned_date)
+);
